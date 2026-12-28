@@ -1,8 +1,7 @@
 services:
 
   frontend:
-    build:
-      context: ./frontend
+    image: localhost:5000/pixel-lab-frontend:v1.0.0
     ports:
       - "8080:8080"
     depends_on:
@@ -19,9 +18,7 @@ services:
         max-file: "3"
 
   backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
+    image: localhost:5000/pixel-lab-backend:v1.0.0
     environment:
       DATA_DIR: /data
       REDIS_URL: redis://redis:6379/0
@@ -51,9 +48,7 @@ services:
         max-file: "3"
 
   worker:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile.worker
+    image: localhost:5000/pixel-lab-worker:v1.0.0
     environment:
       DATA_DIR: /data
       REDIS_URL: redis://redis:6379/0

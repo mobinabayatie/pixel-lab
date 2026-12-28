@@ -329,4 +329,43 @@ The reverse proxy forwards the original host, client IP, forwarded IP chain, and
 Connection and response timeouts are configured to prevent proxy operations from waiting indefinitely.
 
 These settings also allow the backend to receive useful information about the original client request.
+ 
+## Docker Registry and Versioned Image Deployment
+
+### 1. Private Docker Registry
+
+A private Docker Registry was used to store and manage the Docker images of Pixel Lab.
+
+Instead of relying on Docker Hub, the project uses a self-hosted registry running as a Docker container on the Rocky Linux VM.
+
+- Registry address: `localhost:5000`
+- Registry image: `registry:2`
+- Authentication: HTTP Basic Authentication
+- Image storage: Persistent registry storage
+
+
+### 2. Image Versioning
+
+The three application services are stored as separate images:
+
+- Backend: `pixel-lab-backend`
+- Worker: `pixel-lab-worker`
+- Frontend: `pixel-lab-frontend`
+
+The first release uses the `v1.0.0` tag.
+
+Full image references:
+
+```text
+localhost:5000/pixel-lab-backend:v1.0.0
+localhost:5000/pixel-lab-worker:v1.0.0
+localhost:5000/pixel-lab-frontend:v1.0.0
+```
+### 3. Pushing Images to the Registry
+
+After building the application images, each image was tagged with its registry address and release version.
+
+The images were then pushed to the private registry.
+
+
 
