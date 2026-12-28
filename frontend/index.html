@@ -1,0 +1,30 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>کارگاه تصویر</title>
+<style>body{background:#0a1524;color:#eaf4ff;font:17px/2 Tahoma,sans-serif;margin:0}main{margin:10vh auto;max-width:510px;padding:32px;background:#142840;border-radius:24px}b,a{color:#66ebcc}input{display:block;width:100%;margin:22px auto}button{font:inherit;background:#66ebcc;border:0;border-radius:10px;padding:7px 28px;cursor:pointer}button:disabled{opacity:.5}code{display:block;overflow-wrap:anywhere;color:#abc8ec}</style>
+<main><b>PIXEL / LAB</b><h1>فشرده‌سازی تصویر</h1>یک تصویر JPG، PNG یا WebP تا ۱۰ مگابایت انتخاب کنید. خروجی JPEG است و شفافیت با زمینهٔ سفید جایگزین می‌شود.
+<form><input type="file" required accept="image/jpeg,image/png,image/webp"><button>ارسال تصویر</button></form><p role="status"></p><code dir="ltr"></code><a hidden download>دانلود خروجی</a></main>
+<script>
+const el=s=>document.querySelector(s),msg=s=>el('p').textContent=s;
+let timer;
+async function watch(id){
+ el('code').textContent=id;
+ try{
+  const url='/api/jobs/'+id, res=await fetch(url,{cache:'no-store'});
+  if(!res.ok)throw Error();
+  const {status}=await res.json();msg(status);
+  if(status==='COMPLETED'){el('a').href=url+'/download';el('a').hidden=false;}
+  else if(status==='FAILED')msg('پردازش ناموفق بود. فرمت و ابعاد تصویر را بررسی کنید.');
+  else timer=setTimeout(()=>watch(id),2000);
+ }catch{msg('وضعیت در دسترس نیست. صفحه را دوباره بارگذاری کنید.');}
+}
+el('form').onsubmit=async e=>{
+ e.preventDefault();const file=el('input').files[0];
+ if(file.size>10485760)return alert('حداکثر حجم ۱۰ مگابایت است.');
+ clearTimeout(timer);el('button').disabled=true;msg('در حال ارسال…');el('a').hidden=true;
+ try{
+  const res=await fetch('/api/jobs',{method:'POST',body:file});
+  if(!res.ok)throw Error();
+  const {id}=await res.json();location.href='/?job='+id;
+ }catch{msg('ارسال انجام نشد.');el('button').disabled=false;}
+};
+const id=new URLSearchParams(location.search).get('job');if(id&&/^[a-f0-9-]{36}$/.test(id))watch(id);
+</script></html>
